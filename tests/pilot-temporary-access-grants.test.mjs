@@ -64,7 +64,7 @@ assert.doesNotMatch(normalized, /service_role|sb_secret_/);
 assert.doesNotMatch(normalized, /brunojrsousanunes|@gmail\.com/i);
 
 
-const remediationPath = path.join(migrationsDir, '20261218040000_pilot_access_scope_and_readmission_hardening.sql');
+const remediationPath = path.join(migrationsDir, '20261218142525_pilot_access_scope_and_readmission_hardening.sql');
 assert.ok(fs.existsSync(remediationPath), 'remediation migration must be additive; never rewrite the applied migration');
 const remediation = fs.readFileSync(remediationPath, 'utf8').toLowerCase();
 assert.match(remediation, /drop policy if exists pilot_access_requests_self_insert/);
