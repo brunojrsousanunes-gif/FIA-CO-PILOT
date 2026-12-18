@@ -19,6 +19,45 @@ begin
   end if;
 end;
 $fixture_guard$;
+ 
+-- Both direct RLS insertion and the SECURITY DEFINER RPC must reject a disabled scope.
+update private.pilot_access_scopes
+set is_enabled = false
+where organization_id = '8ee8d500-da1b-4ab0-abf2-941d8bd6f1d6'::uuid;
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '71000000-0000-0000-0000-000000000016', true);
+
+do $out_of_scope_insert$
+begin
+  begin
+    insert into public.pilot_access_requests (id, user_id, organization_id, requested_member_role)
+    values (
+      '99000000-0000-0000-0000-000000000090'::uuid,
+      '71000000-0000-0000-0000-000000000016'::uuid,
+      '8ee8d500-da1b-4ab0-abf2-941d8bd6f1d6'::uuid,
+      'member'
+    );
+    raise exception 'RLS_ACCEPTED_DISABLED_PILOT_SCOPE';
+  exception
+    when insufficient_privilege then null;
+  end;
+
+  begin
+    perform public.request_pilot_access('PILOT-NARINO', 'CI Ordinary User');
+    raise exception 'RPC_ACCEPTED_DISABLED_PILOT_SCOPE';
+  exception
+    when insufficient_privilege then null;
+  end;
+end;
+$out_of_scope_insert$;
+
+reset role;
+update private.pilot_access_scopes
+set is_enabled = true
+where organization_id = '8ee8d500-da1b-4ab0-abf2-941d8bd6f1d6'::uuid;
+
+
 
 insert into public.pilot_access_requests (id, user_id, organization_id, requested_member_role)
 values (
@@ -162,7 +201,60 @@ begin
 end;
 $revocation_assertions$;
 
+
 reset role;
+
+-- A fresh request and approval reactivates the existing revoked member row.
+insert into public.pilot_access_requests (id, user_id, organization_id, requested_member_role)
+values (
+  '99000000-0000-0000-0000-000000000003'::uuid,
+  '71000000-0000-0000-0000-000000000016'::uuid,
+  'e16f04b6-333c-47c7-971f-188d1a3867ee'::uuid,
+  'member'
+);
+
+select private.approve_pilot_access_request(
+  '99000000-0000-0000-0000-000000000003'::uuid,
+  statement_timestamp() + interval '7 days',
+  '99000000-0000-0000-0000-000000000103'::uuid
+);
+
+do $revocation_readmission_assertions$
+begin
+  if (select count(*) from public.organization_members
+      where organization_id = 'e16f04b6-333c-47c7-971f-188d1a3867ee'::uuid
+        and user_id = '71000000-0000-0000-0000-000000000016'::uuid
+        and member_role = 'member') <> 1
+     or not exists (
+       select 1 from public.organization_members
+       where organization_id = 'e16f04b6-333c-47c7-971f-188d1a3867ee'::uuid
+         and user_id = '71000000-0000-0000-0000-000000000016'::uuid
+         and member_role = 'member' and status = 'active'
+     ) then
+    raise exception 'REVOCATION_READMISSION_MUST_REACTIVATE_SINGLE_MEMBER_ROW';
+  end if;
+  if (select count(*) from private.pilot_access_grants
+      where user_id = '71000000-0000-0000-0000-000000000016'::uuid
+        and organization_id = 'e16f04b6-333c-47c7-971f-188d1a3867ee'::uuid) <> 2 then
+    raise exception 'READMISSION_MUST_PRESERVE_OLD_GRANT_AND_CREATE_NEW_GRANT';
+  end if;
+  if not exists (
+    select 1 from private.pilot_access_grants
+    where request_id = '99000000-0000-0000-0000-000000000001'::uuid
+      and revoked_at is not null
+  ) or not exists (
+    select 1 from private.pilot_access_events
+    where request_id = '99000000-0000-0000-0000-000000000001'::uuid
+      and event_type = 'revoked'
+  ) or not exists (
+    select 1 from private.pilot_access_events
+    where request_id = '99000000-0000-0000-0000-000000000003'::uuid
+      and event_type = 'granted'
+  ) then
+    raise exception 'READMISSION_MUST_KEEP_GRANT_AND_EVENT_HISTORY';
+  end if;
+end;
+$revocation_readmission_assertions$;
 
 insert into public.pilot_access_requests (id, user_id, organization_id, requested_member_role)
 values (
@@ -179,6 +271,25 @@ select private.approve_pilot_access_request(
 );
 
 select pg_sleep(3);
+ 
+-- Expiry must deny access immediately, before the audit recorder runs.
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '71000000-0000-0000-0000-000000000016', true);
+
+do $expiry_access_gate$
+begin
+  if private.has_active_pilot_access('d53194d1-cf4b-4942-b57e-3a835df350a8'::uuid) then
+    raise exception 'EXPIRED_TIMESTAMP_MUST_DENY_PILOT_ACCESS_BEFORE_RECORDER';
+  end if;
+  if private.is_org_member('d53194d1-cf4b-4942-b57e-3a835df350a8'::uuid) then
+    raise exception 'EXPIRED_TIMESTAMP_MUST_DENY_ORG_MEMBERSHIP_BEFORE_RECORDER';
+  end if;
+end;
+$expiry_access_gate$;
+
+reset role;
+
+
 
 do $expiry_assertions$
 declare
@@ -205,6 +316,55 @@ begin
   end if;
 end;
 $expiry_assertions$;
+ 
+-- A new approval after expiry must reactivate the same membership row too.
+insert into public.pilot_access_requests (id, user_id, organization_id, requested_member_role)
+values (
+  '99000000-0000-0000-0000-000000000004'::uuid,
+  '71000000-0000-0000-0000-000000000016'::uuid,
+  'd53194d1-cf4b-4942-b57e-3a835df350a8'::uuid,
+  'member'
+);
+
+select private.approve_pilot_access_request(
+  '99000000-0000-0000-0000-000000000004'::uuid,
+  statement_timestamp() + interval '7 days',
+  '99000000-0000-0000-0000-000000000104'::uuid
+);
+
+do $expiry_readmission_assertions$
+begin
+  if (select count(*) from public.organization_members
+      where organization_id = 'd53194d1-cf4b-4942-b57e-3a835df350a8'::uuid
+        and user_id = '71000000-0000-0000-0000-000000000016'::uuid
+        and member_role = 'member') <> 1
+     or not exists (
+       select 1 from public.organization_members
+       where organization_id = 'd53194d1-cf4b-4942-b57e-3a835df350a8'::uuid
+         and user_id = '71000000-0000-0000-0000-000000000016'::uuid
+         and member_role = 'member' and status = 'active'
+     ) then
+    raise exception 'EXPIRY_READMISSION_MUST_REACTIVATE_SINGLE_MEMBER_ROW';
+  end if;
+  if not exists (
+    select 1 from private.pilot_access_grants
+    where request_id = '99000000-0000-0000-0000-000000000002'::uuid
+      and expired_at is not null
+  ) or not exists (
+    select 1 from private.pilot_access_events
+    where request_id = '99000000-0000-0000-0000-000000000002'::uuid
+      and event_type = 'expired'
+  ) or not exists (
+    select 1 from private.pilot_access_events
+    where request_id = '99000000-0000-0000-0000-000000000004'::uuid
+      and event_type = 'granted'
+  ) then
+    raise exception 'EXPIRY_READMISSION_MUST_KEEP_GRANT_AND_EVENT_HISTORY';
+  end if;
+end;
+$expiry_readmission_assertions$;
+
+
 
 rollback;
 
