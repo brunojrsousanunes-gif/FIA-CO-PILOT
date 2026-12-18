@@ -68,10 +68,10 @@ const remediationPath = path.join(migrationsDir, '20261218040000_pilot_access_sc
 assert.ok(fs.existsSync(remediationPath), 'remediation migration must be additive; never rewrite the applied migration');
 const remediation = fs.readFileSync(remediationPath, 'utf8').toLowerCase();
 assert.match(remediation, /drop policy if exists pilot_access_requests_self_insert/);
-assert.match(remediation, /create or replace function private\\.is_enabled_pilot_scope\\(target_organization uuid\\)[\\s\\S]*pilot_access_scopes[\\s\\S]*is_enabled/);
-assert.match(remediation, /create policy pilot_access_requests_self_insert[\\s\\S]*private\\.is_enabled_pilot_scope\\(organization_id\\)/);
-assert.match(remediation, /create or replace function private\\.request_pilot_access[\\s\\S]*private\\.is_enabled_pilot_scope\\(target_org\\)/);
-assert.match(remediation, /update public\\.organization_members[\\s\\S]*set status = 'active'[\\s\\S]*member_role = 'member'[\\s\\S]*status = 'revoked'/);
-assert.doesNotMatch(remediation, /insert into auth\\.(users|identities)/);
+assert.match(remediation, /create or replace function private\.is_enabled_pilot_scope\(target_organization uuid\)[\s\S]*pilot_access_scopes[\s\S]*is_enabled/);
+assert.match(remediation, /create policy pilot_access_requests_self_insert[\s\S]*private\.is_enabled_pilot_scope\(organization_id\)/);
+assert.match(remediation, /create or replace function private\.request_pilot_access[\s\S]*private\.is_enabled_pilot_scope\(target_org\)/);
+assert.match(remediation, /update public\.organization_members[\s\S]*set status = 'active'[\s\S]*member_role = 'member'[\s\S]*status = 'revoked'/);
+assert.doesNotMatch(remediation, /insert into auth\.(users|identities)/);
 
 console.log('pilot temporary access grants contract: ok');
