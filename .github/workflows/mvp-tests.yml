@@ -47,7 +47,11 @@ jobs:
           node-version: '22'
       - name: Check JavaScript syntax
         run: |
-          find frontend/js tests scripts core -type f \\( -name '*.js' -o -name '*.mjs' \\) -print0 | xargs -0 -n1 node --check
+          find frontend/js tests scripts core -type f -print0 | while IFS= read -r -d '' file; do
+            case "$file" in
+              *.js|*.mjs) node --check "$file" ;;
+            esac
+          done
       - name: Verify public Pages contract
         run: |
           node scripts/build-pages-public.mjs .pages-public-test
@@ -86,7 +90,6 @@ jobs:
           PGPASSWORD: postgres
         run: |
           psql -h localhost -U postgres -d fia_inventory_test -v ON_ERROR_STOP=1 -f tests/inventory-postgres-bootstrap.sql
-          # Historical bootstrap SQL is intentionally outside Supabase's tracked migration directory.
           for baseline in supabase/baseline/*.sql; do
             echo "Applying baseline $baseline"
             psql -h localhost -U postgres -d fia_inventory_test -v ON_ERROR_STOP=1 -f "$baseline"
