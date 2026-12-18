@@ -9,10 +9,10 @@ begin
   end if;
   if not exists (
     select 1 from auth.users
-    where id = '71000000-0000-0000-0000-000000000008'::uuid
+    where id = '71000000-0000-0000-0000-000000000016'::uuid
       and email_confirmed_at is not null
   ) then
-    raise exception 'VERIFIED_CI_AUTH_FIXTURE_REQUIRED';
+    raise exception 'VERIFIED_ORDINARY_CI_AUTH_FIXTURE_REQUIRED';
   end if;
   if (select count(*) from private.pilot_access_scopes where is_enabled) <> 3 then
     raise exception 'ALL_THREE_TEST_SCOPES_MUST_BE_ENABLED';
@@ -23,7 +23,7 @@ $fixture_guard$;
 insert into public.pilot_access_requests (id, user_id, organization_id, requested_member_role)
 values (
   '99000000-0000-0000-0000-000000000001'::uuid,
-  '71000000-0000-0000-0000-000000000008'::uuid,
+  '71000000-0000-0000-0000-000000000016'::uuid,
   'e16f04b6-333c-47c7-971f-188d1a3867ee'::uuid,
   'member'
 );
@@ -51,7 +51,7 @@ begin
   if not exists (
     select 1 from public.organization_members
     where organization_id = 'e16f04b6-333c-47c7-971f-188d1a3867ee'::uuid
-      and user_id = '71000000-0000-0000-0000-000000000008'::uuid
+      and user_id = '71000000-0000-0000-0000-000000000016'::uuid
       and member_role = 'member'
       and status = 'active'
   ) then
@@ -70,7 +70,7 @@ end;
 $approval_assertions$;
 
 set local role authenticated;
-select set_config('request.jwt.claim.sub', '71000000-0000-0000-0000-000000000008', true);
+select set_config('request.jwt.claim.sub', '71000000-0000-0000-0000-000000000016', true);
 
 do $active_access_assertions$
 begin
@@ -110,7 +110,7 @@ values (
   'pre_dispatch_photo',
   'ci/pilot-evidence/pre-dispatch.jpg',
   repeat('a', 64),
-  '71000000-0000-0000-0000-000000000008'::uuid
+  '71000000-0000-0000-0000-000000000016'::uuid
 );
 
 do $wrong_evidence_role$
@@ -124,7 +124,7 @@ begin
       'pickup_photo',
       'ci/pilot-evidence/wrong-role.jpg',
       repeat('b', 64),
-      '71000000-0000-0000-0000-000000000008'::uuid
+      '71000000-0000-0000-0000-000000000016'::uuid
     );
     raise exception 'EVIDENCE_ROLE_CHECK_DID_NOT_REJECT_WRONG_PARTICIPANT';
   exception
@@ -144,7 +144,7 @@ select private.revoke_pilot_access(
 );
 
 set local role authenticated;
-select set_config('request.jwt.claim.sub', '71000000-0000-0000-0000-000000000008', true);
+select set_config('request.jwt.claim.sub', '71000000-0000-0000-0000-000000000016', true);
 
 do $revocation_assertions$
 begin
@@ -167,7 +167,7 @@ reset role;
 insert into public.pilot_access_requests (id, user_id, organization_id, requested_member_role)
 values (
   '99000000-0000-0000-0000-000000000002'::uuid,
-  '71000000-0000-0000-0000-000000000008'::uuid,
+  '71000000-0000-0000-0000-000000000016'::uuid,
   'd53194d1-cf4b-4942-b57e-3a835df350a8'::uuid,
   'member'
 );
@@ -198,7 +198,7 @@ begin
   if not exists (
     select 1 from public.organization_members
     where organization_id = 'd53194d1-cf4b-4942-b57e-3a835df350a8'::uuid
-      and user_id = '71000000-0000-0000-0000-000000000008'::uuid
+      and user_id = '71000000-0000-0000-0000-000000000016'::uuid
       and status = 'revoked'
   ) then
     raise exception 'EXPIRED_GRANT_MUST_REVOKE_ORG_MEMBERSHIP';
