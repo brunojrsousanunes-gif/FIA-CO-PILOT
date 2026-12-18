@@ -9,7 +9,7 @@ on:
   pull_request:
     branches: [main, 'work/**']
   push:
-    branches: [fia-development, legal-use-cases, wallet-crypto-demo, multiuser-demo, multiuser-hardened, test/ceo-organization-data-boundaries-ci3, feat/solo-first-collaboration-foundation, feat/ceo-authority-manual-business-registration, 'work/**']
+    branches: [fia-development, legal-use-cases, wallet-crypto-demo, multiuser-demo, multiuser-hardened, test/ceo-organization-data-boundaries-ci3, feat/solo-first-collaboration-foundation, feat/ceo-authority-manual-business-registration, 'work/**', 'pilot/temporary-access-grants']
 
 permissions:
   contents: read
@@ -47,7 +47,7 @@ jobs:
           node-version: '22'
       - name: Check JavaScript syntax
         run: |
-          find frontend/js tests scripts core -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -n1 node --check
+          find frontend/js tests scripts core -type f \\( -name '*.js' -o -name '*.mjs' \\) -print0 | xargs -0 -n1 node --check
       - name: Verify public Pages contract
         run: |
           node scripts/build-pages-public.mjs .pages-public-test
