@@ -35,6 +35,7 @@ node tests/pilot-access.test.mjs
 node tests/pilot-security-hardening.test.mjs
 node tests/pilot-negative-security-contracts.test.mjs
 node tests/pilot-temporary-access-grants.test.mjs
+node tests/pilot-access-ui-integration.test.mjs
 node tests/security-definer-api-boundary.test.mjs
 node tests/ceo-business-registration-contract.test.mjs
 node tests/company-authority-and-partner-search-contract.test.mjs
