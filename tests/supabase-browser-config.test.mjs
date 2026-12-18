@@ -76,6 +76,7 @@ assert.doesNotMatch(privateClient,/fetch\(`\$\{SUPABASE_URL\}\/auth\/v1\/logout/
 assert.match(privateClient,/supabase-browser-client\.js\?v=auth-logout-v1/);
 assert.doesNotMatch(privateClient,/function headers\(/);
 assert.match(html,/operation-center-private\.js\?v=pilot-access-ui-v1/);
+// Cache key tracks the private pilot UI integration.
 assert.match(build,/SUPABASE_PUBLISHABLE_KEY/);
 assert.match(build,/secret\/service_role key must never be emitted/);
 
