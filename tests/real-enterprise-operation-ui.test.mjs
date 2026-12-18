@@ -12,7 +12,8 @@ assert.match(html,/el CEO de FIA&CO revise el alta/,'La entrada debe dirigir al 
 assert.match(js,/async function signUp\(event\)[\s\S]*?supabase\.signUp\(email,password,\{display_name:displayName\}\)/,'El registro de cuenta no debe crear una solicitud piloto sintética.');
 assert.doesNotMatch(js,/async function signUp\(event\)[\s\S]*?pilot_requested:true/,'El registro real no debe marcar la cuenta como solicitud piloto.');
 assert.match(js,/rpc\/request_business_registration/,'La empresa debe solicitarse mediante el alta empresarial protegida.');
-assert.match(js,/Registra tu empresa en el formulario inferior/,'Una cuenta sin empresa debe recibir la indicación del alta real.');
+assert.match(js,/Cuenta sin acceso piloto/,'Una cuenta autenticada sin membresía piloto debe recibir la indicación del acceso piloto.');
+assert.match(html,/data-access-request-form/,'La solicitud piloto debe estar separada del alta empresarial revisada por el CEO.');
 
 assert.match(html,/data-real-incident-form/,'Debe existir un formulario específico para incidencias reales.');
 assert.match(html,/data-synthetic-scenario/,'Los controles de simulación deben estar aislados del flujo real.');
