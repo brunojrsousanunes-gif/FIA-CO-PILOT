@@ -42,6 +42,7 @@ assert.match(normalized, /grant execute on function private\.has_active_pilot_ac
 assert.match(normalized, /insert into public\.organization_members[\s\S]*?'member'/);
 assert.match(normalized, /create or replace function private\.can_access_operation\(target_operation uuid\)/);
 assert.match(normalized, /create or replace function private\.can_manage_operation\(target_operation uuid\)/);
+assert.match(normalized, /create or replace function private\.has_operation_role\(target_operation uuid, target_role text\)[\s\S]*?private\.is_org_member\(op\.organization_id\)[\s\S]*?private\.organization_has_trust_level\(op\.organization_id,'l3_shared'\)/);
 assert.match(normalized, /private\.has_active_pilot_access\(/);
 assert.match(normalized, /create or replace function private\.validate_evidence_role\(/);
 assert.match(normalized, /create or replace function public\.accept_operation_invitation\(/);
