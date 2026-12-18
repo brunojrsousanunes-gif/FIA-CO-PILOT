@@ -30,3 +30,5 @@ jobs:
           supabase --version
           supabase migration new pilot_temporary_access_grants
           find supabase/migrations -maxdepth 1 -type f -name '*_pilot_temporary_access_grants.sql' -printf '%f\n'
+
+# Re-push to ensure the branch-scoped push trigger is evaluated.
