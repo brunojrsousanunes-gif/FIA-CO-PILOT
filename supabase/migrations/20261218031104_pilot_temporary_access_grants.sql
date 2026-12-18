@@ -392,8 +392,7 @@ begin
 end;
 $function$;
 
-revoke all on function private.record_expired_pilot_access()
-  from public, anon, authenticated;
+revoke all on function private.record_expired_pilot_access() from public, anon, authenticated;
 
 create or replace function private.is_org_member(target_org uuid)
 returns boolean
