@@ -52,7 +52,7 @@ const expectedNewMigrations = [
   '20261211120000_fia_co_platform_company_and_principal_administrator.sql',
   '20261212120000_platform_admin_operations_overview.sql',
   '20261218033409_pilot_temporary_access_grants.sql',
-  '20261218040000_pilot_access_scope_and_readmission_hardening.sql'
+  '20261218142525_pilot_access_scope_and_readmission_hardening.sql'
 ];
 const operationRpcHardening = fs.readFileSync(
   'supabase/migrations/20261115020000_harden_operation_rpc_idempotency.sql', 'utf8'
