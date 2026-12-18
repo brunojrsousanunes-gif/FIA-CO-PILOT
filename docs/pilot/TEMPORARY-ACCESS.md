@@ -8,7 +8,7 @@ This mechanism is limited to the isolated pilot and the three synthetic TEST org
 - Agrícola Moreno — `d53194d1-cf4b-4942-b57e-3a835df350a8`
 - Nariño — `8ee8d500-da1b-4ab0-abf2-941d8bd6f1d6`
 
-The database migration hard-codes this allowlist in a CHECK constraint. The TEST setup script additionally verifies that all three rows exist, are active, and have `is_synthetic = true`. It fails closed if any check is not satisfied.
+The database migration hard-codes this allowlist in a CHECK constraint. The TEST setup script additionally verifies that all three rows exist, are active, and have `is_synthetic = true`. It fails closed if any check is not satisfied. The request RLS policy and the SECURITY DEFINER request helper both verify that the organization has an enabled scope; the RPC cannot bypass the allowlist.
 
 Do not run the setup script in PROD. The migration itself creates the private access model but does not enable any organization scope. No hosted Supabase project is changed by CI.
 
@@ -20,6 +20,9 @@ Do not run the setup script in PROD. The migration itself creates the private ac
 4. Every authorization decision derives the user from `auth.uid()`; the access-check function accepts only an organization ID, never a caller-supplied user ID.
 5. The check requires a verified Auth email, an enabled scope, an active synthetic organization, an active ordinary membership, and a grant that is not expired or revoked.
 6. Revocation immediately denies access. Expiry is enforced by the access predicate even before the audit/cleanup function is run.
+7. After revocation or expiry, the user may submit a new request. A database operator must approve that new request; the approval creates a new grant and a new `granted` event.
+8. Approval may reactivate only the existing `member` membership row when it is `revoked` and a prior terminal pilot grant exists. It never reactivates a manager/admin membership and never inserts a duplicate membership row.
+9. If a prior grant has expired but the expiry recorder has not yet run, a subsequent approval finalizes that old grant and records its `expired` event before reactivating the membership.
 
 The private tables have RLS enabled and no client table privileges. Approval, revocation, and expiry recording are invoker functions restricted to the `postgres` database operator. There is no scheduled job; expiry is evaluated on every access check and recorded manually.
 
@@ -81,7 +84,10 @@ The CI clean-room PostgreSQL test covers:
 - synthetic operation creation and invitation acceptance;
 - role-bound evidence upload and rejection of the wrong participant role;
 - immediate revocation and operation-access denial;
-- expiry recording and membership revocation.
+- immediate access denial after `expires_at` and before expiry recording;
+- expiry recording and membership revocation;
+- readmission after revocation and expiry, preserving prior grants/events and reusing exactly one ordinary membership row;
+- rejection of requests to disabled scopes through both direct RLS insertion and the SECURITY DEFINER RPC.
 
 CI uses a disposable PostgreSQL database and synthetic fixtures. Passing CI does not apply the migration to hosted TEST or PROD.
 
