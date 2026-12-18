@@ -1,0 +1,48 @@
+{
+  "version": "LEGAL-2A-v2",
+  "status": "PRE_PILOT_DESIGN_ONLY",
+  "legalReadyForPilot": false,
+  "jurisdictionValidated": false,
+  "externalLegalReviewCompleted": false,
+  "useCases": [
+    "sale",
+    "transport",
+    "marketplace",
+    "custody_boundary",
+    "evidence",
+    "conciliation",
+    "identity",
+    "premium_agent"
+  ],
+  "defaults": {
+    "custodyModel": "non-custodial",
+    "premiumAgentMode": "shadow-read-only",
+    "realMoney": false,
+    "realPii": false,
+    "bindingAutomatedLegalDecision": false,
+    "productionProvider": false,
+    "realBiometrics": false,
+    "identityMethod": "non-biometric"
+  },
+  "classification": {
+    "structureConditions": "AUTOMATABLE",
+    "auditTrail": "DESIGN_REQUIREMENT",
+    "detectMissingEvidence": "AUTOMATABLE",
+    "suggestHumanReview": "AUTOMATABLE",
+    "finalLegalLiability": "PROFESSIONAL_REVIEW",
+    "universalEvidenceAdmissibility": "BLOCKED",
+    "realFundsExecutionOrCustody": "BLOCKED",
+    "bindingDisputeResolution": "BLOCKED",
+    "premiumEnforcement": "BLOCKED",
+    "realBiometricCapture": "PERMANENTLY_EXCLUDED",
+    "realPiiCapture": "BLOCKED"
+  },
+  "nextGates": [
+    "LEGAL-2B",
+    "LEGAL-2C",
+    "LEGAL-2D",
+    "SEC-4",
+    "R7",
+    "COMPLIANCE-GATES-V1"
+  ]
+}

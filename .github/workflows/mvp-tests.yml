@@ -1,0 +1,106 @@
+name: MVP tests
+# Isolated CEO-authority branch: run PostgreSQL integration without deploying Supabase.
+# Migration validation is required before any production rollout.
+# Exercise CEO and company-admin grants only in disposable CI PostgreSQL.
+# Verify private onboarding markup and API cache version in the same battery.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main, 'work/**']
+  push:
+    branches: [fia-development, legal-use-cases, wallet-crypto-demo, multiuser-demo, multiuser-hardened, test/ceo-organization-data-boundaries-ci3, feat/solo-first-collaboration-foundation, feat/ceo-authority-manual-business-registration, 'work/**']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: MVP tests (PostgreSQL ${{ matrix.postgres_version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        postgres_version: ['16', '17.6']
+    services:
+      postgres:
+        image: postgres:${{ matrix.postgres_version }}
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: fia_inventory_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d fia_inventory_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '22'
+      - name: Check JavaScript syntax
+        run: |
+          find frontend/js tests scripts core -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -n1 node --check
+      - name: Verify public Pages contract
+        run: |
+          node scripts/build-pages-public.mjs .pages-public-test
+          rm -rf .pages-public-test
+      - name: Run automated battery
+        run: bash scripts/run-mvp-tests.sh
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Build clean-room database and simulate three companies from zero
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE fia_three_company_clean"
+          psql -h localhost -U postgres -d fia_three_company_clean -v ON_ERROR_STOP=1 -f tests/inventory-postgres-bootstrap.sql
+          for baseline in supabase/baseline/*.sql; do
+            echo "Applying clean-room baseline $baseline"
+            psql -h localhost -U postgres -d fia_three_company_clean -v ON_ERROR_STOP=1 -f "$baseline"
+          done
+          # Reproduce the pre-existing, verified CEO account before migrations run.
+          # The CEO-authority migration must bind this identity automatically.
+          psql -h localhost -U postgres -d fia_three_company_clean -v ON_ERROR_STOP=1 <<'SQL'
+          insert into auth.users(id,email,email_confirmed_at)
+          values ('71000000-0000-0000-0000-000000000008',
+                  'brunojrsousanunes@gmail.com',statement_timestamp());
+          insert into public.profiles(user_id,display_name,platform_role)
+          values ('71000000-0000-0000-0000-000000000008',
+                  'CEO FIA&CO - fixture limpio','admin');
+          SQL
+          for migration in supabase/migrations/*.sql; do
+            echo "Applying clean-room migration $migration"
+            psql -h localhost -U postgres -d fia_three_company_clean -v ON_ERROR_STOP=1 -f "$migration"
+          done
+          psql -h localhost -U postgres -d fia_three_company_clean -v ON_ERROR_STOP=1 -f tests/three-company-from-zero-postgres-integration.sql
+      - name: Apply complete Supabase migration chain and test inventory
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d fia_inventory_test -v ON_ERROR_STOP=1 -f tests/inventory-postgres-bootstrap.sql
+          # Historical bootstrap SQL is intentionally outside Supabase's tracked migration directory.
+          for baseline in supabase/baseline/*.sql; do
+            echo "Applying baseline $baseline"
+            psql -h localhost -U postgres -d fia_inventory_test -v ON_ERROR_STOP=1 -f "$baseline"
+          done
+          for migration in supabase/migrations/*.sql; do
+            echo "Applying $migration"
+            psql -h localhost -U postgres -d fia_inventory_test -v ON_ERROR_STOP=1 -f "$migration"
+          done
+          psql -h localhost -U postgres -d fia_inventory_test -v ON_ERROR_STOP=1 -f tests/inventory-postgres-integration.sql
+          psql -h localhost -U postgres -d fia_inventory_test -v ON_ERROR_STOP=1 -f tests/three-company-postgres-integration.sql
+          psql -h localhost -U postgres -d fia_inventory_test -v ON_ERROR_STOP=1 -f tests/ceo-business-registration-postgres-integration.sql
+          psql -h localhost -U postgres -d fia_inventory_test -v ON_ERROR_STOP=1 -f tests/platform-company-governance-postgres-integration.sql
+          psql -h localhost -U postgres -d fia_inventory_test -v ON_ERROR_STOP=1 -f tests/registration-to-closure-postgres-integration.sql
+          psql -h localhost -U postgres -d fia_inventory_test -v ON_ERROR_STOP=1 -f tests/guest-collaboration-postgres-integration.sql
+          psql -h localhost -U postgres -d fia_inventory_test -v ON_ERROR_STOP=1 -f tests/financial-consistency-postgres-integration.sql
+          bash tests/concurrency-postgres-integration.sh
+          bash tests/guest-collaboration-concurrency.sh

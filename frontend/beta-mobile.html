@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
+<meta name="referrer" content="no-referrer">
+<title>FIA&CO — Espacio de trabajo</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/unified-app.css?v=mobile-clarity-v2">
+</head>
+<body class="unified-app" data-mode="demo" data-data-boundary="local-only">
+<div class="unified-shell">
+<header class="unified-topbar">
+<a class="unified-brand" href="index.html" aria-label="FIA&CO"><span>FIA<b>&</b>CO</span><small>Espacio de trabajo</small></a>
+<div class="unified-status"><span class="status-dot"></span><span>ACCESO SEGÚN FUNCIÓN Y SEGURIDAD</span></div>
+</header>
+<div class="unified-layout">
+<aside class="unified-sidebar" aria-label="Áreas disponibles">
+<nav class="unified-nav">
+<button class="nav-item active" type="button" data-area="HOME" data-area-target="HOME"><span>⌂</span><b>Inicio</b></button>
+<button class="nav-item" type="button" data-area="OPPORTUNITIES" data-area-target="OPPORTUNITIES"><span>↗</span><b>Oportunidades</b></button>
+<button class="nav-item" type="button" data-area="OPERATIONS" data-area-target="OPERATIONS"><span>▣</span><b>Operaciones</b></button>
+<button class="nav-item" type="button" data-area="DOCUMENTS" data-area-target="DOCUMENTS"><span>◇</span><b>Documentos</b></button>
+<button class="nav-item" type="button" data-area="PURCHASES" data-area-target="PURCHASES"><span>⌕</span><b>Compras</b></button>
+<button class="nav-item" type="button" data-area="PARTNER_COORDINATION" data-area-target="PARTNER_COORDINATION"><span>⇄</span><b>Colaboradores</b></button>
+<button class="nav-item" type="button" data-area="TEAM_ADMIN" data-area-target="TEAM_ADMIN"><span>♙</span><b>Equipo</b></button>
+<button class="nav-item" type="button" data-area="SECURITY" data-area-target="SECURITY"><span>◉</span><b>Seguridad</b></button>
+</nav>
+<div class="safe-card"><strong data-current-role>Acceso no verificado</strong><p data-access-summary>La interfaz mostrará solo las áreas autorizadas.</p></div>
+</aside>
+<main class="unified-main">
+<section class="view active" data-view="HOME"><div class="view-heading"><div><span class="eyebrow">Inicio</span><h1>Lo que necesita tu atención.</h1><p>FIA debe mostrar únicamente la información y acciones necesarias para tu función.</p></div></div><div class="overview-grid"><article class="panel span-2"><h2>Vista mínima</h2><p>Las áreas disponibles dependen de la seguridad verificada de la empresa, tu función dentro de ella y los permisos concretos asociados al proceso.</p></article><article class="panel"><h2>Regla de acceso</h2><p>Un cargo superior nunca eleva por sí solo la seguridad de la empresa.</p></article></div></section>
+<section class="view" data-view="OPPORTUNITIES" hidden><div class="view-heading"><div><span class="eyebrow">Oportunidades</span><h1>Seguimiento que requiere atención.</h1><p>Solo información comercial autorizada y necesaria para la función del usuario.</p></div></div><article class="panel"><p class="empty-state">Sin datos productivos conectados en esta versión.</p></article></section>
+<section class="view" data-view="OPERATIONS" hidden><div class="view-heading"><div><span class="eyebrow">Operaciones</span><h1>Estado y próximas acciones.</h1><p>La interfaz no debe mostrar procesos o controles que el usuario no necesite.</p></div></div><article class="panel"><p class="empty-state">Sin operaciones productivas conectadas.</p></article></section>
+<section class="view" data-view="DOCUMENTS" hidden><div class="view-heading"><div><span class="eyebrow">Documentos</span><h1>Qué falta y qué bloquea.</h1><p>Solo referencias y documentos autorizados para el proceso correspondiente.</p></div></div><article class="panel"><p class="empty-state">Sin documentos reales en esta versión.</p></article></section>
+<section class="view" data-view="PURCHASES" hidden><div class="view-heading"><div><span class="eyebrow">Compras</span><h1>Búsqueda y comparación autorizada.</h1><p>Las fuentes, criterios y datos utilizados deberán ser visibles cuando esta función esté habilitada.</p></div></div><article class="panel"><p class="empty-state">Función no activada en la superficie pública.</p></article></section>
+<section class="view" data-view="PARTNER_COORDINATION" hidden><div class="view-heading"><div><span class="eyebrow">Colaboradores</span><h1>Coordinación limitada a la operación.</h1><p>Compartir solo la información necesaria y expresamente autorizada.</p></div></div><article class="panel"><p class="empty-state">Requiere controles y permisos adicionales.</p></article></section>
+<section class="view" data-view="TEAM_ADMIN" hidden><div class="view-heading"><div><span class="eyebrow">Equipo</span><h1>Funciones y acceso.</h1><p>La jerarquía limita el techo de acceso individual; no sustituye los controles de seguridad de la empresa.</p></div></div><article class="panel"><p class="empty-state">La administración de equipo requiere autorización específica.</p></article></section>
+<section class="view" data-view="SECURITY" hidden><div class="view-heading"><div><span class="eyebrow">Seguridad</span><h1>Quién puede ver y hacer qué.</h1><p>La interfaz debe explicar el alcance del usuario sin revelar arquitectura interna innecesaria.</p></div></div><div class="two-column"><article class="panel"><h2>Principio</h2><p>Acceso efectivo = seguridad de la empresa + función del usuario + permiso concreto + alcance del recurso.</p></article><article class="panel"><h2>Importante</h2><p>Esta interfaz es solo una representación. En producción, el servidor debe validar cada lectura y cada acción; ocultar controles en el navegador no es autorización.</p></article></div></section>
+</main>
+</div>
+</div>
+<script src="js/fia-capability-shell.js"></script>
+</body>
+</html>

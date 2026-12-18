@@ -1,0 +1,53 @@
+# Public routes
+sw.js
+_headers
+index.html
+legal-center.html
+provider-connection-demo.html
+form-models.html
+operation-center.html
+manifest.json
+robots.txt
+sitemap.xml
+
+# Public styles
+css/style.css
+css/home-production.css
+css/fia-guide.css
+css/fia-human-presence.css
+css/fia-first-contact.css
+css/brand-i18n.css
+css/action-index.css
+css/form-models.css
+css/operation-center.css
+
+# Public scripts
+js/pwa-register.js
+js/fia-public-guide.js
+js/fia-human-presence.js
+js/fia-skills-corpus.js
+js/fia-skills-search.js
+js/fia-first-contact.js
+js/fia-resource-actions.js
+js/provider-connection-demo.js
+js/form-models.js
+js/portal-panels.js
+js/operation-center.js
+
+# Public assets
+assets/fia-co-trust-compute.svg
+assets/fia-app-icon.svg
+assets/fia-piggy-assistant-gold.webp
+assets/fia-barcelona-office-hero-focus.webp
+assets/fia-role-seller.webp
+assets/fia-role-carrier.webp
+assets/fia-role-buyer.webp
+
+# Authenticated application shell: static files only; data access remains enforced by Supabase RLS
+access.html
+operation-center-private.html
+css/operation-center-private.css
+css/pilot-access.css
+js/operation-center-private.js
+js/supabase-browser-client.js
+js/supabase-public-config.js

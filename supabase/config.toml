@@ -1,0 +1,4 @@
+# Guest collaboration validates owner JWTs inside the function and uses
+# short-lived guest session tokens for invited participants.
+[functions.guest-collaboration]
+verify_jwt = false
