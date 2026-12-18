@@ -15,6 +15,8 @@ assert.match(html, /data-access-request-state[^>]*role="status"[^>]*aria-live="p
   'pilot request state must be announced accessibly');
 assert.match(html, /data-access-request[^>]*hidden/,
   'pilot request form must start hidden until an authenticated session is rendered');
+assert.match(html, /operation-center-private\\.js\\?v=pilot-access-ui-v1/,
+  'the private UI script cache key must change with the pilot access integration');
 
 assert.match(app, /const PILOT_DEMO_CODES\s*=\s*new Set\(\['SYN-NARINO','SYN-RECALVO','SYN-AGRICOLA-MORENO'\]\)/,
   'frontend must enforce the same three-code allowlist');
