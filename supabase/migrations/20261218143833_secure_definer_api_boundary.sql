@@ -39,6 +39,8 @@ declare
   ];
   candidate_count integer;
   moved_count integer := 0;
+  function_oids oid[];
+  function_oid oid;
   f record;
   function_identity text;
   private_identity text;
@@ -75,7 +77,16 @@ begin
     raise exception 'PRIVATE_FUNCTION_NAME_COLLISION';
   end if;
 
-  for f in
+  select array_agg(p.oid order by p.proname) into function_oids
+  from pg_catalog.pg_proc p
+  join pg_catalog.pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public'
+    and p.proname = any(expected_names)
+    and p.prosecdef
+    and has_function_privilege('authenticated', p.oid, 'EXECUTE');
+
+  foreach function_oid in array function_oids
+  loop
     select
       p.oid,
       p.proname,
@@ -86,14 +97,9 @@ begin
       p.proisstrict,
       p.proretset,
       pg_catalog.obj_description(p.oid, 'pg_proc') as function_comment
+    into f
     from pg_catalog.pg_proc p
-    join pg_catalog.pg_namespace n on n.oid = p.pronamespace
-    where n.nspname = 'public'
-      and p.proname = any(expected_names)
-      and p.prosecdef
-      and has_function_privilege('authenticated', p.oid, 'EXECUTE')
-    order by p.proname
-  loop
+    where p.oid = function_oid;
     function_identity := format(
       'public.%I(%s)',
       f.proname,
