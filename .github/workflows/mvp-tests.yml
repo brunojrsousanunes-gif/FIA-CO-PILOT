@@ -84,6 +84,7 @@ jobs:
             echo "Applying clean-room migration $migration"
             psql -h localhost -U postgres -d fia_three_company_clean -v ON_ERROR_STOP=1 -f "$migration"
           done
+          psql -h localhost -U postgres -d fia_three_company_clean -v ON_ERROR_STOP=1 -f tests/security-definer-api-boundary-postgres-integration.sql
           psql -h localhost -U postgres -d fia_three_company_clean -v ON_ERROR_STOP=1 -f tests/three-company-from-zero-postgres-integration.sql
           psql -h localhost -U postgres -d fia_three_company_clean -v ON_ERROR_STOP=1 <<'SQL'
           insert into public.organizations(id,name,status,is_synthetic,demo_code)
@@ -107,6 +108,7 @@ jobs:
             echo "Applying $migration"
             psql -h localhost -U postgres -d fia_inventory_test -v ON_ERROR_STOP=1 -f "$migration"
           done
+          psql -h localhost -U postgres -d fia_inventory_test -v ON_ERROR_STOP=1 -f tests/security-definer-api-boundary-postgres-integration.sql
           psql -h localhost -U postgres -d fia_inventory_test -v ON_ERROR_STOP=1 -f tests/inventory-postgres-integration.sql
           psql -h localhost -U postgres -d fia_inventory_test -v ON_ERROR_STOP=1 -f tests/three-company-postgres-integration.sql
           psql -h localhost -U postgres -d fia_inventory_test -v ON_ERROR_STOP=1 -f tests/ceo-business-registration-postgres-integration.sql
