@@ -4,11 +4,11 @@
 
 This mechanism is limited to the isolated pilot and the three synthetic TEST organizations:
 
-- Recalvo — \`e16f04b6-333c-47c7-971f-188d1a3867ee\`
-- Agrícola Moreno — \`d53194d1-cf4b-4942-b57e-3a835df350a8\`
-- Nariño — \`8ee8d500-da1b-4ab0-abf2-941d8bd6f1d6\`
+- Recalvo — `e16f04b6-333c-47c7-971f-188d1a3867ee`
+- Agrícola Moreno — `d53194d1-cf4b-4942-b57e-3a835df350a8`
+- Nariño — `8ee8d500-da1b-4ab0-abf2-941d8bd6f1d6`
 
-The database migration hard-codes this allowlist in a CHECK constraint. The TEST setup script additionally verifies that all three rows exist, are active, and have \`is_synthetic = true\`. It fails closed if any check is not satisfied.
+The database migration hard-codes this allowlist in a CHECK constraint. The TEST setup script additionally verifies that all three rows exist, are active, and have `is_synthetic = true`. It fails closed if any check is not satisfied.
 
 Do not run the setup script in PROD. The migration itself creates the private access model but does not enable any organization scope. No hosted Supabase project is changed by CI.
 
@@ -16,21 +16,21 @@ Do not run the setup script in PROD. The migration itself creates the private ac
 
 1. A user submits the existing pilot access request.
 2. A database operator reviews the request in the TEST SQL Editor and grants access for a maximum of 14 days.
-3. The grant creates an ordinary \`organization_members.member_role = 'member'\` membership. It does not assign CEO, admin, or manager authority.
-4. Every authorization decision derives the user from \`auth.uid()\`; the access-check function accepts only an organization ID, never a caller-supplied user ID.
+3. The grant creates an ordinary `organization_members.member_role = 'member'` membership. It does not assign CEO, admin, or manager authority.
+4. Every authorization decision derives the user from `auth.uid()`; the access-check function accepts only an organization ID, never a caller-supplied user ID.
 5. The check requires a verified Auth email, an enabled scope, an active synthetic organization, an active ordinary membership, and a grant that is not expired or revoked.
 6. Revocation immediately denies access. Expiry is enforced by the access predicate even before the audit/cleanup function is run.
 
-The private tables have RLS enabled and no client table privileges. Approval, revocation, and expiry recording are invoker functions restricted to the \`postgres\` database operator. There is no scheduled job; expiry is evaluated on every access check and recorded manually.
+The private tables have RLS enabled and no client table privileges. Approval, revocation, and expiry recording are invoker functions restricted to the `postgres` database operator. There is no scheduled job; expiry is evaluated on every access check and recorded manually.
 
 ## TEST-only activation
 
-After the migration has been reviewed and applied to TEST, run this script in the TEST SQL Editor as \`postgres\`:
+After the migration has been reviewed and applied to TEST, run this script in the TEST SQL Editor as `postgres`:
 
-\`\`\`sql
+```sql
 -- Run the checked-in script:
 -- supabase/pilot-test-only/enable_scopes.sql
-\`\`\`
+```
 
 The script is intentionally separate from the migration. It enables only the three allowlisted synthetic organizations and raises an exception if the environment does not contain the expected records.
 
@@ -38,37 +38,37 @@ The script is intentionally separate from the migration. It enables only the thr
 
 Use the request UUID from the pending pilot access request. Set an expiry no more than 14 days from the approval statement and use a new UUID as the idempotency key:
 
-\`\`\`sql
+```sql
 select private.approve_pilot_access_request(
   '<pilot_access_request_uuid>'::uuid,
   statement_timestamp() + interval '7 days',
   '<new_request_key_uuid>'::uuid
 );
-\`\`\`
+```
 
 The returned UUID is the grant ID. Repeating the exact same request with the same request key and expiry returns the existing grant. A different key or expiry for an already granted request is rejected.
 
-System approval is recorded as \`approval_source = 'database_operator'\` with no fabricated human reviewer identity. The grant and its audit event record the database role that performed the action.
+System approval is recorded as `approval_source = 'database_operator'` with no fabricated human reviewer identity. The grant and its audit event record the database role that performed the action.
 
 ## Revocation
 
-\`\`\`sql
+```sql
 select private.revoke_pilot_access(
   '<grant_uuid>'::uuid,
   'Reason for revocation',
   '<new_request_key_uuid>'::uuid
 );
-\`\`\`
+```
 
-Revocation records the operator role, timestamp, reason, and audit event, and changes the pilot-created ordinary membership to \`revoked\` when no other active grant exists.
+Revocation records the operator role, timestamp, reason, and audit event, and changes the pilot-created ordinary membership to `revoked` when no other active grant exists.
 
 ## Expiry audit
 
-Run periodically from the TEST SQL Editor as \`postgres\`:
+Run periodically from the TEST SQL Editor as `postgres`:
 
-\`\`\`sql
+```sql
 select private.record_expired_pilot_access();
-\`\`\`
+```
 
 The function records each newly expired grant and revokes its pilot-created membership when no other active grant exists. No cron or recurring paid service is required.
 
@@ -88,7 +88,7 @@ CI uses a disposable PostgreSQL database and synthetic fixtures. Passing CI does
 ## Explicitly out of scope
 
 - Any production organization or production Auth user.
-- Direct writes to \`auth.users\` or \`auth.identities\` by this feature.
+- Direct writes to `auth.users` or `auth.identities` by this feature.
 - CEO, admin, manager, L3, or platform authority assignment.
 - Automatic scheduled expiry processing.
 - Applying the migration to a hosted project, deployment, merge, or release.
