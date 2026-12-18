@@ -11,23 +11,41 @@
 
 This branch is an isolated copy for pilot preparation and verification. Do not deploy, merge into a shared branch, or connect it to the production Supabase project without a separate review and explicit authorization. The repository's `main` branch remains the bootstrap branch. Work remains on isolated pilot branches.
 
-
 ## Temporary access implementation
 
 - Scope: TEST only; three allowlisted synthetic organizations.
-- Migration: `supabase/migrations/20261218033409_pilot_temporary_access_grants.sql`
+- Initial migration: `supabase/migrations/20261218033409_pilot_temporary_access_grants.sql`
+- Scope/readmission hardening: `supabase/migrations/20261218142525_pilot_access_scope_and_readmission_hardening.sql`
 - TEST-only scope activation: `supabase/pilot-test-only/enable_scopes.sql`
 - Operational runbook: `docs/pilot/TEMPORARY-ACCESS.md`
 - PostgreSQL integration test: `tests/pilot-temporary-access-postgres-integration.sql`
 
-The original migration `20261218033409_pilot_temporary_access_grants.sql` is applied to hosted Supabase TEST (`fsqekjbjmewzdozwvqgt`). The TEST-only activation script was run and verified: exactly three allowlisted synthetic organizations have enabled scopes, with no out-of-scope scope rows. The corrective migration `20261218142525_pilot_access_scope_and_readmission_hardening.sql` is committed only to the isolated remediation branch and has NOT been applied to hosted TEST. Supabase PROD (`etttredbkbcgqwciipls`) has only been inspected; no SQL or migration has been run there. No deployment or merge has been performed.
+Both the initial temporary-access migration and the readmission/scope hardening migration are applied to hosted Supabase TEST. Exactly three allowlisted synthetic organizations have enabled scopes. No pilot grants, access events, pending requests, memberships, operations, or Auth users have been created.
 
- 
+## SECURITY DEFINER API boundary
+
+- Migration: `supabase/migrations/20261218144754_secure_definer_api_boundary.sql`
+- Contract test: `tests/security-definer-api-boundary.test.mjs`
+- PostgreSQL integration test: `tests/security-definer-api-boundary-postgres-integration.sql`
+
+The 25 authenticated-callable `SECURITY DEFINER` implementations were moved from `public` to `private`. Their original authorization bodies and `search_path = ''` settings remain intact. Public RPC names and argument/result contracts are preserved through `SECURITY INVOKER` wrappers. Per-function `service_role` execute grants are preserved rather than widened; `anon` and `PUBLIC` execution are revoked from the moved implementations and wrappers.
+
+Hosted TEST verification after applying this migration:
+- 0 authenticated-callable `SECURITY DEFINER` functions remain in `public`.
+- 25 public `SECURITY INVOKER` wrappers and 25 private `SECURITY DEFINER` implementations exist.
+- The PostgreSQL catalog/permission integration test passed against hosted TEST.
+- Supabase Security issues: 0 warnings and 0 critical findings returned by the Security issue check.
+- CI run `50318810517` passed on PostgreSQL 16 and PostgreSQL 17.6.
+
+**Configuration check still required:** confirm in Supabase Dashboard → Settings → API → Exposed schemas that `private` is not listed. The database tooling used here does not expose that remote Data API setting directly.
+
 ## Verified environment snapshot (2026-12-18)
 
-- TEST project status was verified as `ACTIVE_HEALTHY`.
-- Hosted TEST has the original temporary-access migration and exactly three enabled allowlisted scopes.
-- Hosted TEST currently has no pilot grants, access events, pending requests, memberships, operations, or Auth users from this implementation.
-- PROD was read-only during this work; no production database changes were made.
-- The remediation migration is pending review and CI only; it has not been applied to either hosted project.
-- PR #1 remains a draft against `pilot/supabase-test`; the remediation work is on a separate branch and has not been merged.
+- TEST project status: `ACTIVE_HEALTHY`, PostgreSQL 17.12.
+- Enabled pilot scopes: 3.
+- Pilot grants/events/pending requests/memberships/operations/Auth users: 0.
+- Public authenticated-callable SECURITY DEFINER functions: 0.
+- Supabase Security issue check: 0 warnings, 0 critical findings.
+- PROD (`etttredbkbcgqwciipls`) has not received SQL or migrations; work remained TEST-only.
+- PR #1 remains a draft against `pilot/supabase-test`; this remediation branch has not been merged.
+- No deployment or production change has been performed.
