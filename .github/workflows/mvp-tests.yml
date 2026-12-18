@@ -85,6 +85,15 @@ jobs:
             psql -h localhost -U postgres -d fia_three_company_clean -v ON_ERROR_STOP=1 -f "$migration"
           done
           psql -h localhost -U postgres -d fia_three_company_clean -v ON_ERROR_STOP=1 -f tests/three-company-from-zero-postgres-integration.sql
+          psql -h localhost -U postgres -d fia_three_company_clean -v ON_ERROR_STOP=1 <<'SQL'
+          insert into public.organizations(id,name,status,is_synthetic,demo_code)
+          values
+            ('e16f04b6-333c-47c7-971f-188d1a3867ee','Recalvo TEST','active',true,'PILOT-RECALVO'),
+            ('d53194d1-cf4b-4942-b57e-3a835df350a8','Agrícola Moreno TEST','active',true,'PILOT-AGRICOLA-MORENO'),
+            ('8ee8d500-da1b-4ab0-abf2-941d8bd6f1d6','Nariño TEST','active',true,'PILOT-NARINO');
+          SQL
+          psql -h localhost -U postgres -d fia_three_company_clean -v ON_ERROR_STOP=1 -f supabase/pilot-test-only/enable_scopes.sql
+          psql -h localhost -U postgres -d fia_three_company_clean -v ON_ERROR_STOP=1 -f tests/pilot-temporary-access-postgres-integration.sql
       - name: Apply complete Supabase migration chain and test inventory
         env:
           PGPASSWORD: postgres
