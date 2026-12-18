@@ -102,10 +102,11 @@
 </section>
 <section class="access-request" data-access-request hidden>
 <h2>Solicitar acceso piloto</h2>
-<p>Tu cuenta todavía no pertenece a ninguna empresa. Registra tu empresa en el formulario de alta; el CEO revisará la solicitud antes de habilitar operaciones.</p>
+<p>El acceso piloto está limitado a tres empresas sintéticas de prueba. La solicitud no concede acceso por sí sola: el equipo de FIA&CO debe aprobarla y el acceso temporal tiene caducidad.</p>
+<p data-access-request-state role="status" aria-live="polite"></p>
 <form data-access-request-form>
 <label>Nombre visible<input type="text" data-access-name required minlength="2" maxlength="120"></label>
-<label>Empresa ficticia<select data-access-company required><option value="SYN-NARINO">Nariño · comprador</option><option value="SYN-RECALVO">Recalvo · vendedor</option><option value="SYN-AGRICOLA-MORENO">Agrícola Moreno · logística</option><option value="SYN-FRAN">Fran · piezas</option><option value="SYN-GSM">GSM · transporte</option><option value="SYN-INFA">Infa · piezas</option></select></label>
+<label>Empresa ficticia<select data-access-company required><option value="SYN-NARINO">Nariño · comprador</option><option value="SYN-RECALVO">Recalvo · vendedor</option><option value="SYN-AGRICOLA-MORENO">Agrícola Moreno · logística</option></select></label>
 <button type="submit">Enviar solicitud</button>
 </form>
 </section>
