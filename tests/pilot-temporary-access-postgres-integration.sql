@@ -366,6 +366,67 @@ $expiry_readmission_assertions$;
 
 
 
+
+-- Readmission also finalizes an expired grant when the expiry recorder has not run.
+insert into public.pilot_access_requests (id, user_id, organization_id, requested_member_role)
+values (
+  '99000000-0000-0000-0000-000000000005'::uuid,
+  '71000000-0000-0000-0000-000000000016'::uuid,
+  '8ee8d500-da1b-4ab0-abf2-941d8bd6f1d6'::uuid,
+  'member'
+);
+
+select private.approve_pilot_access_request(
+  '99000000-0000-0000-0000-000000000005'::uuid,
+  statement_timestamp() + interval '2 seconds',
+  '99000000-0000-0000-0000-000000000105'::uuid
+);
+
+select pg_sleep(3);
+
+insert into public.pilot_access_requests (id, user_id, organization_id, requested_member_role)
+values (
+  '99000000-0000-0000-0000-000000000006'::uuid,
+  '71000000-0000-0000-0000-000000000016'::uuid,
+  '8ee8d500-da1b-4ab0-abf2-941d8bd6f1d6'::uuid,
+  'member'
+);
+
+select private.approve_pilot_access_request(
+  '99000000-0000-0000-0000-000000000006'::uuid,
+  statement_timestamp() + interval '7 days',
+  '99000000-0000-0000-0000-000000000106'::uuid
+);
+
+do $lazy_expiry_readmission_assertions$
+begin
+  if not exists (
+    select 1 from private.pilot_access_grants
+    where request_id = '99000000-0000-0000-0000-000000000005'::uuid
+      and expired_at is not null
+  ) or not exists (
+    select 1 from private.pilot_access_events
+    where request_id = '99000000-0000-0000-0000-000000000005'::uuid
+      and event_type = 'expired'
+      and event_data->>'finalized_during_readmission' = 'true'
+  ) then
+    raise exception 'READMISSION_MUST_FINALIZE_UNRECORDED_EXPIRY';
+  end if;
+  if (select count(*) from public.organization_members
+      where organization_id = '8ee8d500-da1b-4ab0-abf2-941d8bd6f1d6'::uuid
+        and user_id = '71000000-0000-0000-0000-000000000016'::uuid
+        and member_role = 'member') <> 1
+     or not exists (
+       select 1 from public.organization_members
+       where organization_id = '8ee8d500-da1b-4ab0-abf2-941d8bd6f1d6'::uuid
+         and user_id = '71000000-0000-0000-0000-000000000016'::uuid
+         and member_role = 'member' and status = 'active'
+     ) then
+    raise exception 'LAZY_EXPIRY_READMISSION_MUST_REUSE_MEMBER_ROW';
+  end if;
+end;
+$lazy_expiry_readmission_assertions$;
+
 rollback;
 
 select 'pilot temporary access postgres integration: ok' as result;
