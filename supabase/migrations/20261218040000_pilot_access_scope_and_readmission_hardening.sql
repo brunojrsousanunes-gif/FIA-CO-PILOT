@@ -196,6 +196,31 @@ begin
     );
   end loop;
 
+  -- If an expired grant had not yet been processed by the scheduled/manual
+  -- recorder, close the stale membership before deciding whether it can return.
+  update public.organization_members om
+  set status = 'revoked'
+  where om.organization_id = request_row.organization_id
+    and om.user_id = request_row.user_id
+    and om.member_role = 'member'
+    and om.status = 'active'
+    and exists (
+      select 1
+      from private.pilot_access_grants expired
+      where expired.user_id = request_row.user_id
+        and expired.organization_id = request_row.organization_id
+        and expired.expired_at is not null
+    )
+    and not exists (
+      select 1
+      from private.pilot_access_grants live
+      where live.user_id = request_row.user_id
+        and live.organization_id = request_row.organization_id
+        and live.revoked_at is null
+        and live.expired_at is null
+        and live.expires_at > statement_timestamp()
+    );
+
   if exists (
     select 1
     from private.pilot_access_grants g
