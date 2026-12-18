@@ -20,7 +20,7 @@ This branch is an isolated copy for pilot preparation and verification. Do not d
 - Operational runbook: `docs/pilot/TEMPORARY-ACCESS.md`
 - PostgreSQL integration test: `tests/pilot-temporary-access-postgres-integration.sql`
 
-The original migration `20261218033409_pilot_temporary_access_grants.sql` is applied to hosted Supabase TEST (`fsqekjbjmewzdozwvqgt`). The TEST-only activation script was run and verified: exactly three allowlisted synthetic organizations have enabled scopes, with no out-of-scope scope rows. The corrective migration `20261218040000_pilot_access_scope_and_readmission_hardening.sql` is committed only to the isolated remediation branch and has NOT been applied to hosted TEST. Supabase PROD (`etttredbkbcgqwciipls`) has only been inspected; no SQL or migration has been run there. No deployment or merge has been performed.
+The original migration `20261218033409_pilot_temporary_access_grants.sql` is applied to hosted Supabase TEST (`fsqekjbjmewzdozwvqgt`). The TEST-only activation script was run and verified: exactly three allowlisted synthetic organizations have enabled scopes, with no out-of-scope scope rows. The corrective migration `20261218142525_pilot_access_scope_and_readmission_hardening.sql` is committed only to the isolated remediation branch and has NOT been applied to hosted TEST. Supabase PROD (`etttredbkbcgqwciipls`) has only been inspected; no SQL or migration has been run there. No deployment or merge has been performed.
 
  
 ## Verified environment snapshot (2026-12-18)
