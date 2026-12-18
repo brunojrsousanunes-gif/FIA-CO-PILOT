@@ -446,8 +446,7 @@ as $function$
   );
 $function$;
 
-revoke all on function private.has_operation_role(uuid, text) from public, anon;
-grant execute on function private.has_operation_role(uuid, text) to authenticated;
+revoke all on function private.has_operation_role(uuid, text) from public, anon, authenticated;
 
 create or replace function private.can_access_operation(target_operation uuid)
 returns boolean
