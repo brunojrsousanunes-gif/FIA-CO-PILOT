@@ -423,6 +423,32 @@ $function$;
 revoke all on function private.is_org_member(uuid) from public, anon;
 grant execute on function private.is_org_member(uuid) to authenticated;
 
+-- Preserve the existing L3 trust gate while also enforcing temporary-grant expiry.
+create or replace function private.has_operation_role(target_operation uuid, target_role text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  select (select auth.uid()) is not null and exists (
+    select 1
+    from public.operation_participants op
+    join public.organizations org
+      on org.id = op.organization_id
+     and org.status = 'active'
+    where op.operation_id = target_operation
+      and op.participant_role = target_role
+      and op.status = 'accepted'
+      and op.accepted_by = (select auth.uid())
+      and private.is_org_member(op.organization_id)
+      and private.organization_has_trust_level(op.organization_id,'L3_SHARED')
+  );
+$function$;
+
+revoke all on function private.has_operation_role(uuid, text) from public, anon;
+grant execute on function private.has_operation_role(uuid, text) to authenticated;
+
 create or replace function private.can_access_operation(target_operation uuid)
 returns boolean
 language sql
@@ -500,6 +526,9 @@ begin
   if new.owner_organization_id is not null and not exists (
     select 1
     from public.organization_members om
+    join public.organizations org
+      on org.id = om.organization_id
+     and org.status = 'active'
     where om.organization_id = new.owner_organization_id
       and om.user_id = new.created_by
       and om.status = 'active'
