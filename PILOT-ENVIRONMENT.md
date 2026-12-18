@@ -14,7 +14,7 @@ This branch is an isolated copy for pilot preparation and verification. Do not d
 ## Temporary access implementation
 
 - Scope: TEST only; three allowlisted synthetic organizations.
-- Migration: `supabase/migrations/20261218031104_pilot_temporary_access_grants.sql`
+- Migration: `supabase/migrations/20261218033409_pilot_temporary_access_grants.sql`
 - TEST-only scope activation: `supabase/pilot-test-only/enable_scopes.sql`
 - Operational runbook: `docs/pilot/TEMPORARY-ACCESS.md`
 - PostgreSQL integration test: `tests/pilot-temporary-access-postgres-integration.sql`
