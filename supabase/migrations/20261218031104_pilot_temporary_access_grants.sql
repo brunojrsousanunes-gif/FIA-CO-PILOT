@@ -448,6 +448,9 @@ as $function$
         join public.organizations org
           on org.id = op.organization_id
          and org.status = 'active'
+        join public.operations participant_operation
+          on participant_operation.id = op.operation_id
+         and participant_operation.status <> 'draft'
         where op.operation_id = target_operation
           and op.status in ('invited','accepted')
           and private.is_org_member(op.organization_id)
