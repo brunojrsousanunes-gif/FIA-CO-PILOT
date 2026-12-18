@@ -96,6 +96,7 @@ begin
       p.provolatile,
       p.proisstrict,
       p.proretset,
+      has_function_privilege('service_role', p.oid, 'EXECUTE') as service_role_execute,
       pg_catalog.obj_description(p.oid, 'pg_proc') as function_comment
     into f
     from pg_catalog.pg_proc p
@@ -148,8 +149,11 @@ begin
     );
 
     -- Keep the existing public RPC contract, but never grant it to anon/PUBLIC.
-    execute format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon', public_identity);
-    execute format('GRANT EXECUTE ON FUNCTION %s TO authenticated, service_role', public_identity);
+    execute format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, service_role', public_identity);
+    execute format('GRANT EXECUTE ON FUNCTION %s TO authenticated', public_identity);
+    if f.service_role_execute then
+      execute format('GRANT EXECUTE ON FUNCTION %s TO service_role', public_identity);
+    end if;
 
     if f.function_comment is not null then
       execute format('COMMENT ON FUNCTION %s IS %L', public_identity, f.function_comment);
