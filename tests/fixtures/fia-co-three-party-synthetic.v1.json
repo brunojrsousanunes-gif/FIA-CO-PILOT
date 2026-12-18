@@ -1,0 +1,130 @@
+{
+  "schema_version": "1.0.0",
+  "fixture_set_id": "fia-co-three-party-core-v1",
+  "classification": "SYNTHETIC_TEST_DATA",
+  "status": "DOCUMENTED_NOT_SEEDED",
+  "production_eligible": false,
+  "supabase_remote_seed_allowed": false,
+  "auth_account_creation_allowed": false,
+  "notice": "DATOS SINTÉTICOS: identidades y empresas ficticias para pruebas aisladas. No representan empresas ni personas reales.",
+  "organizations": [
+    {
+      "fixture_id": "fixture:org:seller-001",
+      "display_name": "RECAMBIOS DEMO",
+      "business_role": "seller"
+    },
+    {
+      "fixture_id": "fixture:org:buyer-001",
+      "display_name": "AGROTEST NORTE",
+      "business_role": "buyer"
+    },
+    {
+      "fixture_id": "fixture:org:carrier-001",
+      "display_name": "TRANSPORTES PILOTO",
+      "business_role": "carrier"
+    }
+  ],
+  "actors": [
+    {
+      "fixture_id": "fixture:actor:seller-001",
+      "organization_fixture_id": "fixture:org:seller-001",
+      "actor_type": "synthetic_test_actor",
+      "permissions_profile": "seller_operator"
+    },
+    {
+      "fixture_id": "fixture:actor:buyer-001",
+      "organization_fixture_id": "fixture:org:buyer-001",
+      "actor_type": "synthetic_test_actor",
+      "permissions_profile": "buyer_operator"
+    },
+    {
+      "fixture_id": "fixture:actor:carrier-001",
+      "organization_fixture_id": "fixture:org:carrier-001",
+      "actor_type": "synthetic_test_actor",
+      "permissions_profile": "carrier_operator"
+    }
+  ],
+  "scenarios": [
+    {
+      "scenario_id": "SYN-001",
+      "name": "Alta y aprobación manual de empresa",
+      "participants": [
+        "fixture:org:seller-001",
+        "fixture:org:buyer-001"
+      ],
+      "capabilities_to_verify": [
+        "company_registration_requires_ceo_approval",
+        "pending_company_has_no_operational_access"
+      ]
+    },
+    {
+      "scenario_id": "SYN-002",
+      "name": "Invitación y aceptación tripartita",
+      "participants": [
+        "fixture:org:seller-001",
+        "fixture:org:buyer-001",
+        "fixture:org:carrier-001"
+      ],
+      "capabilities_to_verify": [
+        "invitation_targets_authorized_company_member",
+        "participant_acceptance_is_recorded"
+      ]
+    },
+    {
+      "scenario_id": "SYN-003",
+      "name": "Creación de expediente tripartito",
+      "participants": [
+        "fixture:org:seller-001",
+        "fixture:org:buyer-001",
+        "fixture:org:carrier-001"
+      ],
+      "capabilities_to_verify": [
+        "seller_buyer_carrier_are_distinct",
+        "operation_creation_requires_authorized_actor"
+      ]
+    },
+    {
+      "scenario_id": "SYN-004",
+      "name": "Entrega confirmada",
+      "participants": [
+        "fixture:org:seller-001",
+        "fixture:org:buyer-001",
+        "fixture:org:carrier-001"
+      ],
+      "capabilities_to_verify": [
+        "delivery_confirmation_requires_authorized_participant",
+        "delivery_event_is_audited"
+      ]
+    },
+    {
+      "scenario_id": "SYN-005",
+      "name": "Incidencia y resolución",
+      "participants": [
+        "fixture:org:seller-001",
+        "fixture:org:buyer-001",
+        "fixture:org:carrier-001"
+      ],
+      "capabilities_to_verify": [
+        "incident_is_linked_to_operation",
+        "incident_resolution_preserves_history"
+      ]
+    },
+    {
+      "scenario_id": "SYN-006",
+      "name": "Aislamiento entre empresas",
+      "participants": [
+        "fixture:org:seller-001",
+        "fixture:org:buyer-001"
+      ],
+      "capabilities_to_verify": [
+        "non_participant_cannot_read_operation",
+        "revoked_member_loses_access"
+      ]
+    }
+  ],
+  "safety_constraints": [
+    "Never seed production or the remote Supabase project.",
+    "Never create real Auth users or credentials from fixture actors.",
+    "Resolve fixture IDs to ephemeral identifiers only inside an isolated test database."
+  ]
+}

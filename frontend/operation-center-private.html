@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#071018">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src https://fsqekjbjmewzdozwvqgt.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
+<title>FIA&CO — Acceso privado</title>
+<link rel="stylesheet" href="css/operation-center-private.css?v=3">
+<link rel="stylesheet" href="css/pilot-access.css?v=1">
+</head>
+<body>
+<header class="top"><a href="index.html">FIA&CO</a><span>Centro de Operaciones</span><strong>PILOTO PRIVADO · EMPRESAS REALES</strong></header>
+<main>
+<section class="card" data-auth>
+<p>Acceso restringido</p>
+<h1>Centro de Operaciones privado</h1>
+<p>Accede con tu correo y contraseña. Si todavía no tienes cuenta, créala y verifica tu correo.</p>
+<aside class="scenario" aria-label="Plantilla sintética autorizada">
+<strong>Plantilla sintética · compra de maquinaria</strong>
+<div class="participants"><span><b>Vendedor</b> Recalvo</span><span><b>Logística</b> Agrícola Moreno</span><span><b>Comprador</b> Nariño</span></div>
+<p>Si falla una pieza antes de finalizar, el tractor queda bloqueado y se abre una suboperación: Fran o Infa expiden la pieza; GSM o Agrícola Moreno organizan su transporte. Solo después se recupera el expediente principal.</p>
+<small>Las cuentas empresariales reales se activan únicamente tras la aprobación manual del CEO.</small>
+</aside>
+<form data-login-form>
+<label>Correo electrónico<input type="email" data-email autocomplete="username" required></label>
+<label>Contraseña<input type="password" data-password autocomplete="current-password" required minlength="12"></label>
+<button type="submit">Entrar</button>
+</form>
+<section class="registration">
+<h2>Crear cuenta de acceso</h2>
+<p>Crea tu usuario con correo y contraseña. Después de verificar el correo, inicia sesión y registra tu empresa para que el CEO de FIA&CO revise el alta.</p>
+<form data-register-form>
+<label>Nombre visible<input type="text" data-register-name autocomplete="name" required minlength="2" maxlength="120"></label>
+<label>Correo electrónico<input type="email" data-register-email autocomplete="email" required></label>
+<label>Contraseña<input type="password" data-register-password autocomplete="new-password" required minlength="16"></label>
+<button type="submit">Crear cuenta</button>
+</form>
+<small>Crear una cuenta no incorpora automáticamente a ninguna empresa ni concede permisos. La aprobación empresarial es manual.</small>
+</section>
+<p class="notice">La sesión se mantiene únicamente en memoria y se elimina al recargar o cerrar esta pestaña.</p>
+</section>
+
+<section class="card" data-private-app hidden>
+<div class="toolbar"><span data-identity></span><button class="secondary" type="button" data-refresh>Actualizar</button><button type="button" data-logout>Salir</button></div>
+<div class="access-state" data-access-state></div>
+<section class="business-registration-panel" data-business-registration>
+<h2>Alta empresarial · revisión CEO</h2>
+<p>Registra los datos básicos de tu empresa. El CEO de FIA&CO revisará la solicitud antes de activar la empresa. No adjuntes documentos ni introduzcas el CIF/NIF completo; solo se solicitan opcionalmente sus últimos cuatro caracteres.</p>
+<p class="business-request-state" data-business-request-state role="status" aria-live="polite"></p>
+<form data-business-registration-form>
+<label>Razón social<input type="text" data-business-legal-name minlength="2" maxlength="200" required></label>
+<label>Nombre comercial (opcional)<input type="text" data-business-trade-name minlength="2" maxlength="160"></label>
+<label>País<select data-business-country required><option value="ES" selected>España</option><option value="PT">Portugal</option><option value="FR">Francia</option><option value="DE">Alemania</option><option value="IT">Italia</option></select></label>
+<label>Últimos 4 caracteres del identificador fiscal (opcional)<input type="text" data-business-tax-last4 maxlength="4" minlength="4" pattern="[A-Za-z0-9]{4}" autocomplete="off"></label>
+<label>Nombre de contacto<input type="text" data-business-contact-name minlength="2" maxlength="120" required></label>
+<label>Teléfono de contacto (opcional)<input type="tel" data-business-phone minlength="5" maxlength="40" autocomplete="tel"></label>
+<label>Web corporativa HTTPS (opcional)<input type="url" data-business-website placeholder="https://empresa.example" maxlength="2048"></label>
+<button type="submit">Enviar solicitud para aprobación manual</button>
+</form>
+<small>La solicitud no crea una empresa activa ni concede permisos hasta que el CEO la apruebe. La aprobación inicial asigna únicamente participación básica; la verificación documental y los permisos administrativos se revisan por separado.</small>
+</section>
+<section class="ceo-business-queue" data-ceo-business-queue hidden>
+<h2>Revisión de altas · control CEO</h2>
+<p>Solo aparece para la identidad CEO autorizada por el servidor. Aprobar o rechazar queda registrado y no concede administración automáticamente.</p>
+<div data-ceo-business-requests></div>
+</section>
+<section class="ceo-authority-panel" data-ceo-authority-panel hidden>
+<h2>Nombramiento de responsables empresariales · control CEO</h2>
+<p>Solo el CEO de FIA&CO puede designar o revocar al CEO de una empresa o a un responsable de zona. La decisión queda registrada y la autoridad L3 caduca en la fecha indicada. Esto no concede administración de plataforma.</p>
+<form data-ceo-authority-form>
+<label>Empresa<select name="organization" data-ceo-authority-organization required></select></label>
+<label>Miembro activo<select name="user" data-ceo-authority-user required></select></label>
+<label>Autoridad<select name="authority_type" required><option value="ceo">CEO de empresa</option><option value="zone_manager">Responsable de zona</option></select></label>
+<label>Decisión<select name="decision" required><option value="grant">Designar / verificar</option><option value="revoke">Revocar autoridad</option></select></label>
+<label>Referencia de evidencia o expediente<input name="evidence_ref" minlength="3" maxlength="240" required placeholder="Referencia interna de la revisión"></label>
+<label>Vigencia hasta (solo para designación)<input name="valid_until" type="date"></label>
+<button type="submit">Registrar decisión del CEO</button>
+</form>
+<p data-ceo-authority-state role="status" aria-live="polite"></p>
+<div data-ceo-authority-candidates></div>
+</section>
+<section class="ceo-platform-team-panel" data-platform-team-panel hidden>
+<h2>Administración interna de FIA&CO</h2>
+<p>Solo tú, como CEO, puedes nombrar o revocar responsables de FIA&CO. Estos permisos son internos de la plataforma y no conceden autoridad sobre las empresas participantes ni cargos legales de una futura SL.</p>
+<form data-platform-team-form>
+<label>Cuenta verificada<select name="user" data-platform-team-user required></select></label>
+<label>Función<select name="role" data-platform-team-role required><option value="principal_administrator">Administradora principal</option><option value="administrator">Administradora</option><option value="staff">Personal de apoyo</option></select></label>
+<label>Decisión<select name="decision" data-platform-team-decision required><option value="grant">Nombrar / reactivar</option><option value="revoke">Revocar permisos</option></select></label>
+<label>Motivo<input name="reason" minlength="3" maxlength="240" required placeholder="Motivo del nombramiento o revocación"></label>
+<button type="submit">Registrar decisión del CEO</button>
+</form>
+<p data-platform-team-state role="status" aria-live="polite"></p>
+<div data-platform-team-list></div>
+</section>
+<section class="platform-operations-overview" data-platform-operations-panel hidden>
+<h2>Seguimiento general de operaciones</h2>
+<p>Acceso de consulta para la administradora principal de FIA&CO. Permite supervisar expedientes reales, empresas participantes, entregas e incidencias. No muestra importes, márgenes, presupuestos, costes ni descripciones privadas de incidencias; tampoco permite modificar expedientes.</p>
+<div data-platform-operations-list aria-live="polite"></div>
+</section>
+<section class="access-request" data-access-request hidden>
+<h2>Solicitar acceso piloto</h2>
+<p>Tu cuenta todavía no pertenece a ninguna empresa. Registra tu empresa en el formulario de alta; el CEO revisará la solicitud antes de habilitar operaciones.</p>
+<form data-access-request-form>
+<label>Nombre visible<input type="text" data-access-name required minlength="2" maxlength="120"></label>
+<label>Empresa ficticia<select data-access-company required><option value="SYN-NARINO">Nariño · comprador</option><option value="SYN-RECALVO">Recalvo · vendedor</option><option value="SYN-AGRICOLA-MORENO">Agrícola Moreno · logística</option><option value="SYN-FRAN">Fran · piezas</option><option value="SYN-GSM">GSM · transporte</option><option value="SYN-INFA">Infa · piezas</option></select></label>
+<button type="submit">Enviar solicitud</button>
+</form>
+</section>
+<section class="inventory-panel" data-inventory hidden>
+<h2>Inventario de empresa</h2>
+<p>Solo para responsables autorizados. Las existencias se actualizan con movimientos confirmados; una reserva no descuenta stock hasta su cumplimiento.</p>
+<div class="inventory-grid">
+<form data-inventory-item-form><h3>Nuevo artículo</h3><label>Empresa<select data-inventory-org name="organization" required></select></label><label>Referencia / SKU<input data-inventory-sku name="sku" required maxlength="80"></label><label>Descripción<input data-inventory-description name="description" required minlength="2" maxlength="240"></label><label>Unidad<input data-inventory-unit name="unit" value="ud" maxlength="16" required></label><button type="submit">Crear artículo</button></form>
+<form data-inventory-movement-form><h3>Registrar movimiento</h3><label>Artículo<select data-inventory-item name="item" required></select></label><label>Tipo<select data-inventory-movement name="movement"><option value="in">Entrada</option><option value="out">Salida</option></select></label><label>Cantidad<input data-inventory-quantity name="quantity" type="number" min="0.001" step="0.001" required></label><label>Motivo<input data-inventory-note name="note" required minlength="3" maxlength="500"></label><button type="submit">Registrar movimiento</button></form>
+<form data-inventory-reservation-form><h3>Reservar para operación</h3><label>Artículo<select data-reservation-item name="item" required></select></label><label>Operación autorizada<select data-reservation-operation name="operation" required></select></label><label>Cantidad<input data-reservation-quantity name="quantity" type="number" min="0.001" step="0.001" required></label><button type="submit">Crear reserva</button></form>
+</div><h3>Existencias disponibles</h3><div data-inventory-stock></div><h3>Reservas activas</h3><div data-inventory-reservations></div></section>
+<section class="operation-create" data-operation-create hidden>
+<h2>Crear expediente tripartito sintético</h2>
+<p>Zona de simulación. Para operar con empresas reales, utiliza el formulario de expediente empresarial.</p>
+<p class="muted" data-create-hint></p>
+<form data-operation-create-form>
+<label>Título del expediente<input name="title" type="text" minlength="3" maxlength="180" required autocomplete="off" placeholder="Ej. Entrega de maquinaria de demostración"></label>
+<label>Tipo de operación<select name="operation_type" required><option value="standard">Operación estándar</option><option value="machinery_purchase">Compra de maquinaria</option><option value="goods_delivery">Entrega de mercancías</option><option value="repair_part_delivery">Entrega de pieza de sustitución</option></select></label>
+<label>Empresa responsable<select name="owner" data-create-owner required></select></label>
+<label>Vendedor<select name="seller" data-create-seller required></select></label>
+<label>Transportista<select name="carrier" data-create-carrier required></select></label>
+<label>Comprador<select name="buyer" data-create-buyer required></select></label>
+<button type="submit">Crear expediente de simulación</button>
+</form>
+</section>
+<section class="solo-first-panel" data-solo-first hidden>
+<h2>Operaciones nuevas · modo propietario</h2>
+<p>Prepara una operación con tu empresa como único participante inicial. Los colaboradores externos acceden mediante enlace temporal y PIN, sin crear una cuenta.</p>
+<form class="solo-first-create" data-solo-create>
+<label>Título de la operación<input name="title" minlength="3" maxlength="180" required></label>
+<div class="solo-first-fields">
+<label>Tipo de operación<select name="operation_type"><option value="standard">Operación estándar</option><option value="goods_delivery">Entrega de mercancía</option><option value="machinery_purchase">Compra de maquinaria</option><option value="repair_part_delivery">Entrega de pieza de reparación</option></select></label>
+<label>Empresa propietaria<select name="owner_organization_id" data-solo-owner-org required></select></label>
+<label>Papel de tu empresa<select name="owner_role"><option value="seller">Vendedor</option><option value="carrier">Transportista</option><option value="buyer">Comprador</option></select></label>
+</div>
+<button class="secondary" type="submit">Crear borrador solo-first</button>
+</form>
+<p class="solo-first-message" data-solo-first-message role="status" aria-live="polite"></p>
+<div class="solo-first-grid">
+<article><h3>Mis operaciones solo-first</h3><div data-solo-operation-list></div></article>
+<section data-solo-operation-workspace hidden>
+<h3>Colaboración de esta operación</h3>
+<form data-solo-invite>
+<label>Invitar como<select name="role" data-solo-invite-role><option value="seller">Vendedor</option><option value="carrier">Transportista</option><option value="buyer">Comprador</option></select></label>
+<button class="secondary" type="submit">Generar enlace y PIN</button>
+</form>
+<div class="solo-invite-output" data-solo-invite-output hidden>
+<label>Enlace de invitación<input type="url" readonly data-solo-invite-url></label>
+<button type="button" class="secondary" data-copy-invite-url>Copiar enlace</button>
+<label>PIN · compartir por separado<input type="text" readonly data-solo-invite-pin></label>
+<button type="button" class="secondary" data-copy-invite-pin>Copiar PIN por separado</button>
+</div>
+<h3>Invitaciones</h3><div data-solo-invitations></div>
+<h3>Actividad de invitados</h3><div data-solo-events></div>
+<h3>Fotos y documentos</h3><div data-solo-evidence></div>
+</section>
+</div>
+</section>
+<section class="enterprise-operations" data-enterprise-operations>
+<h2>Operaciones empresariales compartidas</h2>
+<p>Se muestran los expedientes reales en los que participa tu empresa y los borradores que has creado. Al publicar, las empresas participantes verán su invitación al iniciar sesión; no se envían correos automáticamente.</p>
+<section class="real-operation-create">
+<h3>Crear expediente tripartito real</h3>
+<p>Tu cuenta debe pertenecer a la empresa responsable. Puedes buscar otras empresas ya aprobadas por FIA&CO; no necesitas ser miembro de ellas y no se concede acceso automáticamente.</p>
+<p data-real-operation-create-message role="status" aria-live="polite"></p>
+<form data-real-operation-create-form hidden>
+<label>Título del expediente<input name="title" type="text" minlength="3" maxlength="180" required></label>
+<label>Tipo de operación<select name="operation_type" required><option value="standard">Operación estándar</option><option value="machinery_purchase">Compra de maquinaria</option><option value="goods_delivery">Entrega de mercancía</option><option value="repair_part_delivery">Entrega de pieza de reparación</option></select></label>
+<label>Empresa responsable<select name="owner" required></select></label>
+<div class="real-partner-search">
+<label>Buscar empresa vendedora<input name="seller_query" type="search" minlength="3" maxlength="80" placeholder="Escribe al menos 3 caracteres"></label>
+<button type="button" class="secondary" data-search-partner="seller">Buscar vendedor</button>
+<label>Vendedor<select name="seller" required disabled></select></label>
+<p data-partner-search-state="seller" role="status" aria-live="polite"></p>
+</div>
+<div class="real-partner-search">
+<label>Buscar empresa transportista<input name="carrier_query" type="search" minlength="3" maxlength="80" placeholder="Escribe al menos 3 caracteres"></label>
+<button type="button" class="secondary" data-search-partner="carrier">Buscar transportista</button>
+<label>Transportista<select name="carrier" required disabled></select></label>
+<p data-partner-search-state="carrier" role="status" aria-live="polite"></p>
+</div>
+<div class="real-partner-search">
+<label>Buscar empresa compradora<input name="buyer_query" type="search" minlength="3" maxlength="80" placeholder="Escribe al menos 3 caracteres"></label>
+<button type="button" class="secondary" data-search-partner="buyer">Buscar comprador</button>
+<label>Comprador<select name="buyer" required disabled></select></label>
+<p data-partner-search-state="buyer" role="status" aria-live="polite"></p>
+</div>
+<button type="submit">Crear borrador real</button>
+</form>
+<small>Solo aparecen empresas activas con alta aprobada por el CEO. El borrador no se publica hasta que las tres tengan autorización L3 vigente. Al publicarlo, las invitaciones aparecen en el área privada de cada empresa, sin correo automático.</small>
+</section>
+<ul data-real-operation-list></ul>
+</section>
+<h1>Operaciones autorizadas</h1>
+<p>Solo aparecen operaciones permitidas por las políticas RLS de tu empresa y rol.</p>
+<ul data-operation-list></ul>
+<section class="operation-detail" data-operation-detail hidden>
+<div class="detail-head"><div><small>Expediente compartido</small><h2 data-operation-title></h2></div><span class="status" data-operation-status></span></div>
+<div class="metrics"><span><small>Presupuesto total</small><b data-total></b></span><span><small>Costes + logística</small><b data-costs></b></span><span><small>Margen calculado</small><b data-margin></b></span></div>
+<div class="detail-grid">
+<article><h3>Participantes y responsabilidad</h3><div data-participants></div></article>
+<article><h3>Presupuestos logísticos</h3>
+<form class="quote-submit" data-quote-submit hidden>
+<p>Enviar oferta como <strong data-quote-provider></strong>. Solo la cuenta transportista que aceptó la participación puede registrarla.</p>
+<label>Descripción del servicio<input name="label" minlength="2" maxlength="160" autocomplete="off" required></label>
+<div class="quote-fields">
+<label>Importe (€)<input name="amount" type="number" min="0.01" step="0.01" inputmode="decimal" required></label>
+<label>Plazo (días, opcional)<input name="eta" type="number" min="0" max="365" step="1" inputmode="numeric"></label>
+</div>
+<button class="secondary" type="submit">Enviar oferta logística</button>
+</form>
+<div data-quotes></div></article>
+<article><h3>Coste desglosado</h3><div data-cost-items></div></article>
+<article><h3>Incidencias y recuperación</h3><div data-incidents></div>
+<div data-synthetic-scenario><button class="danger" type="button" data-open-incident>Simular fallo de una pieza</button><div class="actions" data-recovery-actions><button type="button" data-recovery="SYN-FRAN|SYN-GSM">Fran + GSM</button><button type="button" data-recovery="SYN-INFA|SYN-AGRICOLA-MORENO">Infa + Agrícola Moreno</button></div><button class="secondary" type="button" data-resolve-incident>Resolver tras entregar la pieza</button></div>
+<form data-real-incident-form hidden><h4>Comunicar una incidencia real</h4><label>Tipo<select name="incident_type" required><option value="logistics">Logística</option><option value="data_error">Error de datos</option><option value="documentation">Documentación</option><option value="security">Seguridad</option><option value="other">Otra</option></select></label><label>Descripción<textarea name="description" minlength="3" maxlength="1000" required></textarea></label><label><input type="checkbox" name="blocks_progress" checked> Bloquea el avance de la operación</label><button class="secondary" type="submit">Registrar incidencia</button></form>
+<div data-real-incident-actions></div></article>
+<article><h3>Confirmaciones automáticas</h3><div class="actions" data-confirmation-actions></div></article>
+<article><h3>Trazabilidad inalterable</h3><div data-audit></div></article>
+</div>
+</section>
+</section>
+<p data-private-message role="status" aria-live="polite"></p>
+</main>
+<script type="module" src="js/operation-center-private.js?v=enterprise-operations-v4"></script>
+</body>
+</html>
