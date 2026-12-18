@@ -93,6 +93,8 @@ begin
       impl.pronargdefaults as private_default_count,
       pg_get_functiondef(pub.oid) as public_definition,
       pg_get_functiondef(impl.oid) as private_definition,
+      has_function_privilege('service_role', pub.oid, 'EXECUTE') as public_service_execute,
+      has_function_privilege('service_role', impl.oid, 'EXECUTE') as private_service_execute,
       pg_get_userbyid(pub.proowner) as public_owner,
       pg_get_userbyid(impl.proowner) as private_owner,
       impl.proconfig as private_settings
@@ -124,13 +126,12 @@ begin
     end if;
 
     if not has_function_privilege('authenticated', f.public_oid, 'EXECUTE')
-       or not has_function_privilege('service_role', f.public_oid, 'EXECUTE')
-       or has_function_privilege('anon', f.public_oid, 'EXECUTE') then
+       or has_function_privilege('anon', f.public_oid, 'EXECUTE')
+       or f.public_service_execute <> f.private_service_execute then
       raise exception 'PUBLIC_WRAPPER_GRANTS_INVALID: %', f.proname;
     end if;
 
     if not has_function_privilege('authenticated', f.private_oid, 'EXECUTE')
-       or not has_function_privilege('service_role', f.private_oid, 'EXECUTE')
        or has_function_privilege('anon', f.private_oid, 'EXECUTE') then
       raise exception 'PRIVATE_IMPLEMENTATION_GRANTS_INVALID: %', f.proname;
     end if;
